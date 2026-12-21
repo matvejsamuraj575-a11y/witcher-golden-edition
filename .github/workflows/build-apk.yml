@@ -27,7 +27,7 @@ jobs:
         run: python3 patch/cm1.py app-src && python3 patch/cm2.py app-src
 
       - name: Apply Exe Picker
-        run: python3 patch/cm3a.py app-src && python3 patch/cm3b.py app-src
+        run: python3 patch/cm3a.py app-src && python3 patch/cm3b.py app-src &&python3 patch/cm3c.py app-src
 
       - name: Apply Cover
         run: python3 patch/cm4.py app-src
