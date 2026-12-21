@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download apply.py
-        run: mkdir -p patch & curl -fsSL -o patch/apply.py https://raw.githubusercontent.com/matvejsamuraj575-a11y/witcher/main/apply.py
+        run: mkdir -p patch & curl -fsSL -o patch/apply.py https://raw.githubusercontent.com/matvejsamuraj575-a11y/vladislav-wl/main/app/apply.py
 
       - name: Clone winlator-app sources
         run: git clone --depth 1 https://github.com/brunodev85/winlator-app.git app-src
@@ -27,7 +27,7 @@ jobs:
         run: python3 patch/cm1.py app-src && python3 patch/cm2.py app-src
 
       - name: Apply Exe Picker
-        run: python3 patch/cm3a.py app-src && python3 patch/cm3b.py app-src && python3 patch/cm3c.py app-src && python3 patch/cm3d.py app-src&&python3 patch/cm3e.py app-src
+        run: python3 patch/cm3a.py app-src && python3 patch/cm3b.py app-src && python3 patch/cm3c.py app-src && python3 patch/cm3d.py app-src && python3 patch/cm3e.py app-src && python3 patch/cm3f.py app-src
 
       - name: Apply Cover
         run: python3 patch/cm4.py app-src && python3 patch/cm5a.py app-src && python3 patch/cm5b.py app-src && python3 patch/cm5c.py app-src
@@ -39,13 +39,10 @@ jobs:
           distribution: 'temurin'
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x app-src/gradlew
 
       - name: Build APK with Gradle
-        run: ./gradlew assembleDebug --no-daemon
+        run: cd app-src && ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
-        with:
-          name: witcher-launcher-apk
-          path: app-src/app/build/outputs/apk/debug/*.apk
