@@ -1,0 +1,45 @@
+name: Build Witcher Launcher APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip zip wget curl
+
+      - name: Download and apply patch
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/matvejsamuraj575-a11y/witcher/main/apply.py" -o apply_patch.py
+          python3 apply_patch.py
+
+      - name: Assemble APK
+        run: |
+          mkdir -p apk-build/META-INF
+          cp launcher.apk.orig apk-build/base.zip
+          cd apk-build
+          unzip -o base.zip
+          cp ../launcher.apk.patched classes.dex
+          rm -f AndroidManifest.xml
+          zip -r ../witcher-launcher.apk . -x "*.DS_Store"
+          cd ..
+          echo "APK built: witcher-launcher.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: witcher-launcher
+          path: witcher-launcher.apk
