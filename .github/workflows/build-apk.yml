@@ -25,6 +25,11 @@ jobs:
       - name: Apply Witcher Launcher patch
         run: python3 patch/apply.py app-src
 
+      - name: Apply Controller Mod
+        run: |
+          python3 patch/cm1.py app-src
+          python3 patch/cm2.py app-src
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
