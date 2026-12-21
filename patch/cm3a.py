@@ -65,6 +65,4 @@ patch(SETUP, '            intent.putExtra("exec_path", EXE_PATH);',
 patch(SETUP, '        c.addControllerBinding(ecb);' + NL + '    }' + NL + '}',
       '        c.addControllerBinding(ecb);' + NL + '    }' + NL + METHOD + '}')
 print('Exe Picker part A: OK')
-                })
-                .show();
-    }
+                
