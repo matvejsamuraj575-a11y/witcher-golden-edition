@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-# Witcher Exe Picker, part A: WitcherSetup.
+# Witcher Exe Picker part A: WitcherSetup
 import os, sys
-SRC = sys.argv[1] if len(sys.argv) > 1 else "app-src"
-JAVA = os.path.join(SRC, "app/src/main/java/com/winlator")
-SETUP = os.path.join(JAVA, "WitcherSetup.java")
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'app-src'
+JAVA = os.path.join(SRC, 'app/src/main/java/com/winlator')
+SETUP = os.path.join(JAVA, 'WitcherSetup.java')
 def patch(path, old, new):
-    t = open(path, encoding="utf-8").read()
-    assert t.count(old) == 1, "anchor not found in " + os.path.basename(path) + ": " + old[:50]
-    open(path, "w", encoding="utf-8").write(t.replace(old, new, 1))
-    print("patched:", os.path.basename(path))
+    t = open(path, encoding='utf-8').read()
+    assert t.count(old) == 1, 'anchor not found in ' + os.path.basename(path) + ': ' + old[:50]
+    open(path, 'w', encoding='utf-8').write(t.replace(old, new, 1))
+    print('patched:', os.path.basename(path))
 METHOD = """
     public static final String KEY_EXE = "game_exe";
     public static String exePath(Context context) {
@@ -23,7 +23,7 @@ METHOD = """
         }
         return EXE_PATH;
     }
-    public static java.util.ArrayList<String> findExeFiles() {
+public static java.util.ArrayList<String> findExeFiles() {
         java.util.ArrayList<String> out = new java.util.ArrayList<>();
         java.io.File root = new File(GAME_DIR);
         java.util.Stack<java.io.File> stack = new java.util.Stack<>();
@@ -53,14 +53,18 @@ METHOD = """
                 .setItems(names, (d, w) -> {
                     prefs(context).edit().putString(KEY_EXE, files.get(w)).apply();
                     Toast.makeText(context, "Выбран: " + names[w], Toast.LENGTH_SHORT).show();
-                })
+                    })
                 .show();
     }
 """
-patch(SETUP, "        return new File(EXE_PATH).isFile();",
-      "        return new File(EXE_PATH).isFile() || findExeFiles().size() > 0;")
-patch(SETUP, "            intent.putExtra(\\"exec_path\\", EXE_PATH);",
-      "            intent.putExtra(\\"exec_path\\", exePath(context));")
-patch(SETUP, "        c.addControllerBinding(ecb);\\n    }\\n}",
-      "        c.addControllerBinding(ecb);\\n    }\\n" + METHOD + "}")
-print("Exe Picker part A: OK")
+NL = chr(10)
+patch(SETUP, '        return new File(EXE_PATH).isFile();',
+      '        return new File(EXE_PATH).isFile() || findExeFiles().size() > 0;')
+patch(SETUP, '            intent.putExtra("exec_path", EXE_PATH);',
+      '            intent.putExtra("exec_path", exePath(context));')
+patch(SETUP, '        c.addControllerBinding(ecb);' + NL + '    }' + NL + '}',
+      '        c.addControllerBinding(ecb);' + NL + '    }' + NL + METHOD + '}')
+print('Exe Picker part A: OK')
+                })
+                .show();
+    }
