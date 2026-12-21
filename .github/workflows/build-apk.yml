@@ -1,14 +1,29 @@
 name: Build Witcher Launcher APK
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+
+      - name: Download apply.py
+        run: |
+          mkdir -p patch
+          curl -fsSL -o patch/apply.py https://raw.githubusercontent.com/matvejsamuraj575-a11y/witcher/main/apply.py
+
+      - name: Clone winlator-app sources
+        run: git clone --depth 1 https://github.com/brunodev85/winlator-app.git app-src
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Apply Witcher Launcher patch
+        run: python3 patch/apply.py app-src
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -16,30 +31,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y unzip zip wget curl
+      - name: Grant execute rights
+        run: chmod +x app-src/gradlew
 
-      - name: Download and apply patch
-        run: |
-          curl -fsSL "https://raw.githubusercontent.com/matvejsamuraj575-a11y/witcher/main/apply.py" -o apply_patch.py
-          python3 apply_patch.py
+      - name: Build APK
+        run: cd app-src && ./gradlew assembleDebug --no-daemon
 
-      - name: Assemble APK
-        run: |
-          mkdir -p apk-build/META-INF
-          cp launcher.apk.orig apk-build/base.zip
-          cd apk-build
-          unzip -o base.zip
-          cp ../launcher.apk.patched classes.dex
-          rm -f AndroidManifest.xml
-          zip -r ../witcher-launcher.apk . -x "*.DS_Store"
-          cd ..
-          echo "APK built: witcher-launcher.apk"
-
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: witcher-launcher
-          path: witcher-launcher.apk
+          name: witcher-launcher-apk
+          path: app-src/app/build/outputs/apk/debug/app-debug.apk
