@@ -27,7 +27,7 @@ patch(WLA, 'statusText = findViewById(R.id.StatusText);', """statusText = findVi
                 if (ips.isEmpty()) {
                     Toast.makeText(this, "Wi-Fi не подключён", Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(this, "IP телефона: " + java.util.Collections.join(ips, "  "), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "IP телефона: " + android.text.TextUtils.join("  ", ips), Toast.LENGTH_LONG).show();
                 }
             } catch (Exception e) {
                 Toast.makeText(this, "IP не найден: " + e.getMessage(), Toast.LENGTH_SHORT).show();
