@@ -25,14 +25,16 @@ jobs:
       - name: Apply Witcher Launcher patch
         run: python3 patch/apply.py app-src
 
-- name: Apply Controller Mod
+      - name: Apply Controller Mod
         run: |
           python3 patch/cm1.py app-src
           python3 patch/cm2.py app-src
+
       - name: Apply Exe Picker
         run: |
           python3 patch/cm3a.py app-src
           python3 patch/cm3b.py app-src
+
       - name: Apply Cover
         run: python3 patch/cm4.py app-src
 
